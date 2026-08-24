@@ -41,6 +41,15 @@ export default defineType({
   type: 'document',
   fields: [
     defineField({
+      name: 'showTopDonors',
+      title: 'Таблиця топ донаторів',
+      type: 'boolean',
+      description:
+        'Показувати таблицю топ донаторів у блоці «Янголи» на головній. Вимкніть, щоб сховати блок, не видаляючи записи донаторів.',
+      initialValue: true,
+      options: {layout: 'switch'},
+    }),
+    defineField({
       name: 'monobankJarUrl',
       title: 'Банка Monobank (разова допомога)',
       type: 'url',
