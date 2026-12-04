@@ -13,7 +13,28 @@ const hiddenDocumentTypes = new Set([
   'tail',
   'tailContribution',
   'collectionContribution',
+  'collection',
 ]);
+
+// A fundraiser stays on the site through its end date (Kyiv calendar day).
+const kyivToday = () =>
+  new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Kyiv',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+
+const activeCollectionFilter =
+  '_type == "collection" && isActive != false && (!defined(endDate) || endDate >= $today)';
+const finishedCollectionFilter =
+  '_type == "collection" && (isActive == false || (defined(endDate) && endDate < $today))';
+
+const siteOrder = [
+  {field: 'main', direction: 'desc'},
+  {field: 'sortOrder', direction: 'asc'},
+  {field: '_createdAt', direction: 'desc'},
+];
 
 export const myStructure = (S) =>
   S.list()
@@ -25,6 +46,44 @@ export const myStructure = (S) =>
           S.document()
             .schemaType('siteSettings')
             .documentId('siteSettings')
+        ),
+
+      S.listItem()
+        .title('Збори')
+        .schemaType('collection')
+        .child(
+          S.list()
+            .title('Збори')
+            .items([
+              S.listItem()
+                .title('Активні на сайті')
+                .schemaType('collection')
+                .child(
+                  S.documentTypeList('collection')
+                    .title('Активні на сайті')
+                    .filter(activeCollectionFilter)
+                    .params({today: kyivToday()})
+                    .defaultOrdering(siteOrder)
+                ),
+              S.listItem()
+                .title('Завершені')
+                .schemaType('collection')
+                .child(
+                  S.documentTypeList('collection')
+                    .title('Завершені')
+                    .filter(finishedCollectionFilter)
+                    .params({today: kyivToday()})
+                    .defaultOrdering([{field: 'endDate', direction: 'desc'}])
+                ),
+              S.listItem()
+                .title('Усі збори')
+                .schemaType('collection')
+                .child(
+                  S.documentTypeList('collection')
+                    .title('Усі збори')
+                    .defaultOrdering(siteOrder)
+                ),
+            ])
         ),
 
       S.listItem()
